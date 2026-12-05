@@ -1,18 +1,17 @@
-import * as argon2 from "argon2";
+import express from "express";
+import router from "../routes/routes.ts";
+import cors from "cors";
 
-//A felhasznalo jelszavanak hashelese: Parameternek jelszo, returnoli a hash erteket
-//Regisztraciokor hasznosul
+const app = express();
 
-export async function hashPassowrd(jelszo: string): Promise<string> {
-    return await argon2.hash(jelszo, {
-        type: argon2.argon2id, //argon2id algoritmust hasznal
-        memoryCost: 19456, //hasheles memoria igenye -> KiB ben (19MiB)
-        timeCost: 2, //a memoria feldolgozasanak iteracioszama
-        parallelism: 1 //parhuzamos szamitasi savok szama
-    });
-}
+// JSON és űrlapadatok feldolgozása
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
-//Bejelentkezesnel hasznosul
-export async function verifyPassword(jelszo: string, hash: string): Promise<boolean> {
-    return await argon2.verify(hash, jelszo)    
-}
+// Frontend kommunikáció engedélyezése
+app.use(cors({origin: "*"}));
+
+// Routerek bekötése
+app.use("/", router);
+
+export default app;
