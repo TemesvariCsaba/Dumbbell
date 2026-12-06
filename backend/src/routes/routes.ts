@@ -1,10 +1,16 @@
-import { Router } from "express";
+import { Router } from "express"
+import userRoutes from "../controllers/user/routes.ts"
 
-const router: Router = Router();
+const router = Router()
 
-// A szerver működésének tesztelése
+//A szerver mukodesenek tesztelese
 router.get("/", (request, response) => {
-    response.status(200).send("Dumbell API működik!")
-});
+    response.send("Dumbell API működik!")
+})
 
-export default router;
+router.use("/api", userRoutes)
+
+export default router
+
+
+
