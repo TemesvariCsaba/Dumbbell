@@ -81,11 +81,11 @@ export class Felhasznalo{
         }
     }
 
-    getAktiv(): boolean{
+    get(): boolean{
         return this.aktiv;
     }
 
-    setAktiv(value: boolean){
+    set(value: boolean){
         this.aktiv = value
     }
 }
