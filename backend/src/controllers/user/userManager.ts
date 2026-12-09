@@ -19,12 +19,12 @@ export interface IFelhasznalo{
 //Adatbazis interfacek:
 
 //Regisztraciokor visszakapott adatsor
-interface IRegisztraltSor extends RowDataPacket{
+export interface IRegisztraltSor extends RowDataPacket{
     felhasznalo_id: number
 }
 
 //Bejelentkezeskor visszakapott adatsor
-interface IBejelentkezesSor extends RowDataPacket{
+export interface IBejelentkezesSor extends RowDataPacket{
     felhasznalo_id: number
     jelszo_hash: string
     szerepkor: string
@@ -32,7 +32,7 @@ interface IBejelentkezesSor extends RowDataPacket{
 }
 
 //Teljes publikus felhasznalo adatsor
-interface IFelhasznaloSor extends RowDataPacket {
+export interface IFelhasznaloSor extends RowDataPacket {
     felhasznalo_id: number
     vezeteknev: string
     keresztnev: string
