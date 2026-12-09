@@ -2,6 +2,8 @@ import jwt from "jsonwebtoken";
 import config from "../app/config.ts";
 import type { JwtPayload } from "jsonwebtoken";
 
+export type Szerepkor = "TAG" | "RECEPCIOS" | "ADMIN";
+
 export function generateToken(felhasznaloId: number,szerepkor: string): string{
     //sign letrehozza es alairja a tokent, 3 adatot adunk at, (adatok(payload), titkoskulcs, beallitasok)
     return jwt.sign(
