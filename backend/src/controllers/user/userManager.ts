@@ -91,7 +91,6 @@ export class Felhasznalo{
 }
 
 //Sajat hibaosztaly
-
 export class FelhasznaloHiba extends Error{
     constructor(public statusz: number, uzenet:string){
         super(uzenet) //igy nem csak uzit hanem statuszkodot is meg tudok adni
