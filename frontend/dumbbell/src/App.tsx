@@ -1,32 +1,62 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { LoginForm } from "./components/LoginForm";
 import { RegisterForm } from "./components/RegisterForm";
+import type { RegisteredProfile, LoggedInProfile } from "./api/auth";
 
-import type { AuthView } from "./components/AuthTabs";
 import logo from "./assets/logo.png";
 import desktopLogo from "./assets/logo-desktop.png";
 import dumbbell from "./assets/dumbbell.png";
 
 export default function App() {
-  const [view, setView] = useState<AuthView>("login");
-  const [registeredEmail, setRegisteredEmail] = useState("");
-  const [token, setToken] = useState<string | null>(null);
+  const [register , setRegister] = useState(false);
+  const [newcomer, setNewcomer] = useState<RegisteredProfile |null>(null);
+  const [profile, setProfile] = useState<LoggedInProfile | null>(null);
 
-  function switchView(nextView: AuthView) {
-    if (view === nextView) return;
-    setRegisteredEmail("");
-    setView(nextView);
+  useEffect(()=>{
+    if(!profile)return
+    const timeRemaining = profile.exp * 1000 - Date.now();
+    const timer = window.setTimeout(()=> setProfile(null), timeRemaining)
+    return () => window.clearTimeout(timer)
+  }, [profile])
+
+  function logInOpen(newcomer: RegisteredProfile|null = null){
+    setNewcomer(newcomer)
+    setRegister(false)
+  }
+  function succesFulLogin(datas: LoggedInProfile){
+    setNewcomer(null)
+    setProfile(datas)
   }
 
-  function handleRegistered(email: string) {
-    setRegisteredEmail(email);
-    setView("login");
+  function quit(){
+    setProfile(null)
+    logInOpen()
   }
 
-  function handleLogout() {
-    setToken(null);
-    setRegisteredEmail("");
-    setView("login");
+  let content
+  if(profile){
+    content = (
+      <section>
+        <h1>Sikeres bejelentkezés</h1>
+        <dl >
+          <dt>Felhasználói azonosító</dt>
+          <dd>{profile.felhasznaloId}</dd>
+          <dt>Szerepkör</dt>
+          <dd>{profile.szerepkor}</dd>
+        </dl>
+        <button type="button" className="primary" onClick={quit}>Kijelentkezés</button>
+      </section>
+    )
+  }else if(register){
+    content = <RegisterForm onRegistered={logInOpen}/>
+  }else{
+    content = (
+      <LoginForm 
+      newcomer={newcomer}
+      onLogin={succesFulLogin} 
+      onRegister={()=> setRegister(true)}
+    />);
+  
   }
 
   return (
@@ -42,28 +72,7 @@ export default function App() {
           <span>Dumbbell</span>
           <img src={dumbbell} alt="" width={697} height={457} />
         </div>
-        <div className="auth-card">
-          {token ? (
-            <section aria-label="Fiók">
-              <h1>Sikeres bejelentkezés</h1>
-              <p className="intro" role="status">Bejelentkeztél a Dumbbell-fiókodba.</p>
-              <button type="button" className="primary" onClick={handleLogout}>Kijelentkezés</button>
-            </section>
-          ) : view === "login" ? (
-            <>
-              {registeredEmail && (
-                <p className="notice success" role="status">Sikeres regisztráció. Most már bejelentkezhetsz.</p>
-              )}
-              <LoginForm
-                initialEmail={registeredEmail}
-                onLogin={setToken}
-                onViewChange={switchView}
-              />
-            </>
-          ) : (
-            <RegisterForm onRegistered={handleRegistered} onViewChange={switchView} />
-          )}
-        </div>
+        <div className="content">{content}</div>
       </main>
     </>
   );

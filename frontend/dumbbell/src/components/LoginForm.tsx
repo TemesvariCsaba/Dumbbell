@@ -1,17 +1,16 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { login } from "../api/auth";
+import { logIn , type RegisteredProfile, type LoggedInProfile} from "../api/auth";
 import { AuthField } from "./AuthField";
 import { AuthTabs } from "./AuthTabs";
-import type { AuthView } from "./AuthTabs";
 
 interface LoginFormProps {
-  initialEmail: string;
-  onLogin: (token: string) => void;
-  onViewChange: (view: AuthView) => void;
+  newcomer : RegisteredProfile | null
+  onLogin: (profile : LoggedInProfile) => void;
+  onRegister: () => void;
 }
 
-export function LoginForm({ initialEmail, onLogin, onViewChange }: LoginFormProps) {
+export function LoginForm({newcomer, onLogin, onRegister }: LoginFormProps) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -20,15 +19,14 @@ export function LoginForm({ initialEmail, onLogin, onViewChange }: LoginFormProp
     if (loading) return;
 
     const fields = new FormData(event.currentTarget);
+    const email = String(fields.get("email") ?? "").trim();
+    const password = String(fields.get("jelszo") ?? "")
     setError("");
     setLoading(true);
 
     try {
-      const token = await login({
-        email: String(fields.get("email")).trim(),
-        jelszo: String(fields.get("jelszo")),
-      });
-      onLogin(token);
+      const profile = await logIn(email, password);
+      onLogin(profile);
     } catch (error) {
       setError(error instanceof Error ? error.message : "Sikertelen bejelentkezés.");
     } finally {
@@ -38,6 +36,10 @@ export function LoginForm({ initialEmail, onLogin, onViewChange }: LoginFormProp
 
   return (
     <>
+    <form method="post" onSubmit={handleSubmit}>
+      {newcomer && (
+        <p className="success" role="status">Sikeres regisztráció, {newcomer.vezeteknev} {newcomer.keresztnev}! </p>
+      )}
       <h1 className="login-title">
         <span className="login-title-default">Jelentkezz be a fiókodba</span>
         <span className="login-title-tablet">Üdv újra!</span>
@@ -46,36 +48,24 @@ export function LoginForm({ initialEmail, onLogin, onViewChange }: LoginFormProp
         <span className="login-title-default">Örülünk, hogy újra itt vagy!</span>
         <span className="login-title-tablet">Jelentkezz be a fiókodba</span>
       </p>
-      <AuthTabs view="login" disabled={loading} onChange={onViewChange} />
-      <form method="post" onSubmit={handleSubmit}>
-        <fieldset disabled={loading}>
-          <AuthField
-            label="E-mail-cím"
-            name="email"
-            type="email"
-            autoComplete="username"
-            defaultValue={initialEmail}
-            maxLength={255}
-            required
-          />
-          <AuthField
-            label="Jelszó"
-            name="jelszo"
-            type="password"
-            autoComplete="current-password"
-            maxLength={128}
-            required
-          />
+      <fieldset disabled={loading}>
+          <AuthTabs registered={false} onChange={onRegister}/>
+          <div className="fields">
+            <label className="field">E-mail cím
+              <input name="email" type="email" autoComplete="username" defaultValue={newcomer?.email ?? ""} maxLength={255} required />
+            </label>
+          <AuthField name="jelszo" label="jelszo"/>
+          </div>
           {error && <p className="notice error" role="alert">{error}</p>}
           <button className="primary" type="submit">
             {loading ? "Bejelentkezés…" : "Bejelentkezés"}
           </button>
+          <p className="switch">
+        Még nincs fiókod?{" "}
+        <button type="button" onClick={onRegister}>Regisztrálj</button>
+          </p>
         </fieldset>
       </form>
-      <p className="switch">
-        Még nincs fiókod?{" "}
-        <button type="button" disabled={loading} onClick={() => onViewChange("register")}>Regisztrálj</button>
-      </p>
     </>
   );
 }

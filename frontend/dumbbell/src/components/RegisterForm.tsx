@@ -1,16 +1,14 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { register } from "../api/auth";
+import { register, type RegisteredProfile } from "../api/auth";
 import { AuthField } from "./AuthField";
-import { AuthTabs } from "./AuthTabs";
-import type { AuthView } from "./AuthTabs";
+
 
 interface RegisterFormProps {
-  onRegistered: (email: string) => void;
-  onViewChange: (view: AuthView) => void;
+  onRegistered: (profile? : RegisteredProfile) => void;
 }
 
-export function RegisterForm({ onRegistered, onViewChange }: RegisterFormProps) {
+export function RegisterForm({ onRegistered }: RegisterFormProps) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -19,18 +17,21 @@ export function RegisterForm({ onRegistered, onViewChange }: RegisterFormProps) 
     if (loading) return;
 
     const fields = new FormData(event.currentTarget);
-    const vezeteknev = String(fields.get("vezeteknev")).trim();
-    const keresztnev = String(fields.get("keresztnev")).trim();
-    const email = String(fields.get("email")).trim();
-    const jelszo = String(fields.get("jelszo"));
-    const telefonszam = String(fields.get("telefonszam")).trim() || null;
+    const datas = {
+       vezeteknev : String(fields.get("vezeteknev")).trim(),
+       keresztnev : String(fields.get("keresztnev")).trim(),
+       email : String(fields.get("email")).trim(),
+       jelszo : String(fields.get("jelszo")),
+       telefonszam : String(fields.get("telefonszam")).trim() || null
+    }
+    
 
-    if (!vezeteknev || !keresztnev) {
+    if (!datas.vezeteknev || !datas.keresztnev) {
       setError("Add meg a vezetékneved és a keresztneved.");
       return;
     }
 
-    if (jelszo !== fields.get("jelszoIsmet")) {
+    if (datas.jelszo !== fields.get("jelszoIsmet")) {
       setError("A két jelszó nem egyezik.");
       return;
     }
@@ -39,8 +40,8 @@ export function RegisterForm({ onRegistered, onViewChange }: RegisterFormProps) 
     setLoading(true);
 
     try {
-      await register({ vezeteknev, keresztnev, email, jelszo, telefonszam });
-      onRegistered(email);
+      const newcomer = await register(datas)
+      onRegistered(newcomer);
     } catch (error) {
       setError(error instanceof Error ? error.message : "Sikertelen regisztráció.");
     } finally {
@@ -50,44 +51,42 @@ export function RegisterForm({ onRegistered, onViewChange }: RegisterFormProps) 
 
   return (
     <>
+    <form method="post" onSubmit={handleSubmit}>
       <h1>Hozd létre a fiókod</h1>
       <p className="intro register-intro">Regisztrálj néhány egyszerű lépésben.</p>
-      <AuthTabs view="register" disabled={loading} onChange={onViewChange} />
-      <form method="post" onSubmit={handleSubmit}>
-        <fieldset className="register-fields" disabled={loading}>
-          <AuthField label="Vezetéknév" name="vezeteknev" autoComplete="family-name" maxLength={50} required />
-          <AuthField label="Keresztnév" name="keresztnev" autoComplete="given-name" maxLength={50} required />
-          <AuthField label="E-mail-cím" name="email" type="email" autoComplete="username" maxLength={255} required />
-          <AuthField label="Telefonszám (opcionális)" name="telefonszam" type="tel" autoComplete="tel" maxLength={20} />
-          <AuthField
-            label="Jelszó"
-            hint="8–128 karakter"
-            name="jelszo"
-            type="password"
-            autoComplete="new-password"
-            minLength={8}
-            maxLength={128}
-            required
-          />
-          <AuthField
-            label="Jelszó ismét"
-            name="jelszoIsmet"
-            type="password"
-            autoComplete="new-password"
-            minLength={8}
-            maxLength={128}
-            required
-          />
+      <fieldset className="register-fields" disabled={loading}>
+     <div>
+      <label >
+        Vezetéknév
+        <input name="vezeteknev" autoComplete="family-name" maxLength={50} required />
+      </label>
+      <label >
+        Keresztnév
+        <input name="keresztnev" autoComplete="given-name" maxLength={50} required />
+      </label>
+      <label >
+        E-mail cím
+        <input name="email" type="email" autoComplete="username" maxLength={255} required />
+      </label>
+      <label >
+        Telefonszám (opcionáis)
+        <input name="telefonszám" type="tel" autoComplete="tel" maxLength={20} required />
+      </label>
+      <AuthField name="jelszo" label="jelszo" newPassword/>
+      <AuthField name="jelszoIsmet" label="jelszó ismét" newPassword/>
+     </div>
           {error && <p className="notice error" role="alert">{error}</p>}
           <button className="primary" type="submit">
             {loading ? "Regisztráció folyamatban…" : "Fiók létrehozása"}
           </button>
-        </fieldset>
-      </form>
+
+     
       <p className="switch">
         Van már fiókod?{" "}
-        <button type="button" disabled={loading} onClick={() => onViewChange("login")}>Jelentkezz be</button>
-      </p>
+        <button type="button" disabled={loading} onClick={() =>onRegistered()}>Jelentkezz be</button>
+        </p>
+                </fieldset>
+       </form>
     </>
   );
 }

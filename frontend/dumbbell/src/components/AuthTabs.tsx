@@ -1,27 +1,24 @@
-export type AuthView = "login" | "register";
-
 interface AuthTabsProps {
-  view: AuthView;
-  disabled: boolean;
-  onChange: (view: AuthView) => void;
+  registered:boolean;
+  onChange: () => void;
 }
 
-export function AuthTabs({ view, disabled, onChange }: AuthTabsProps) {
+export function AuthTabs({ registered, onChange }: AuthTabsProps) {
   return (
     <div className="auth-tabs" role="group" aria-label="Fiókműveletek">
       <button
         type="button"
-        aria-pressed={view === "register"}
-        disabled={disabled}
-        onClick={() => onChange("register")}
+        aria-pressed={registered}
+        disabled={registered}
+        onClick={onChange}
       >
         Regisztráció
       </button>
       <button
         type="button"
-        aria-pressed={view === "login"}
-        disabled={disabled}
-        onClick={() => onChange("login")}
+        aria-pressed={registered}
+        disabled={!registered}
+        onClick={onChange}
       >
         Bejelentkezés
       </button>

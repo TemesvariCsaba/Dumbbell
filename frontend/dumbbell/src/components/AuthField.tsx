@@ -1,38 +1,34 @@
-import { useId, useState } from "react";
-import type { ComponentPropsWithoutRef } from "react";
+import { useState } from "react";
 
-type AuthFieldProps = ComponentPropsWithoutRef<"input"> & {
-  label: string;
-  hint?: string;
-};
 
-export function AuthField({ label, hint, type = "text", ...inputProps }: AuthFieldProps) {
-  const id = useId();
+interface PasswordProps{
+  name:string;
+  label:string;
+  newPassword?:boolean;
+}
+
+export function AuthField({ name, label, newPassword = false}: PasswordProps) {
   const [visible, setVisible] = useState(false);
-
+  const passwordExp = newPassword && name === "jelszo";
   return (
     <div className="field">
-      <label htmlFor={id}>{label}</label>
+      <label htmlFor={name}>{label}</label>
       <div className="field-control">
         <input
-          {...inputProps}
-          id={id}
-          type={visible ? "text" : type}
-          aria-describedby={hint ? `${id}-hint` : undefined}
+          id={name} name={name}
+          type={visible ? "text" : "password"}
+          autoComplete= {newPassword? "new-password" : "current-password"}
+          minLength={newPassword? 8 : undefined}
+          maxLength={128} required
+          aria-describedby={passwordExp ? "jelszó-tipp" : undefined}
         />
-        {type === "password" && (
-          <button
-            className="password-toggle"
-            type="button"
-            onClick={() => setVisible(!visible)}
-            aria-controls={id}
-            aria-label={`${label} ${visible ? "elrejtése" : "mutatása"}`}
-          >
-            {visible ? "Elrejtés" : "Mutatás"}
-          </button>
-        )}
+      <button type="button" onClick={()=>setVisible(!visible)}
+        aria-controls={name}
+        aria-label={label + (visible ? "elrejtése": "mutatása")}>
+        {visible ? "elrejtés" : "mutatás"}
+        </button>
       </div>
-      {hint && <small id={`${id}-hint`}>{hint}</small>}
+      {passwordExp && <small id="jelszo-tipp">8-128 karakter</small>}
     </div>
   );
 }

@@ -1,17 +1,30 @@
+import {jwtDecode} from "jwt-decode";
+
 const apiUrl = (import.meta.env.VITE_API_URL || "http://localhost:3000").replace(/\/+$/, "");
 
-export interface LoginData {
-  email: string;
+export interface RegisteredProfile{ 
+  vezeteknev: string; 
+  keresztnev: string; 
+  email: string; 
+}
+
+interface RegisterData extends RegisteredProfile { 
   jelszo: string;
+  telefonszam: string | null; 
+} 
+
+interface TokenData{
+  felhasznaloId:number;
+  szerepkor:string;
+  exp:number; //token lejarata
 }
 
-export interface RegisterData extends LoginData {
-  vezeteknev: string;
-  keresztnev: string;
-  telefonszam: string | null;
+export interface LoggedInProfile extends TokenData{
+  token:string
 }
 
-async function postAuth(endpoint: "login" | "register", data: LoginData | RegisterData) {
+
+async function postAuth(endpoint: "login" | "register", data: Object, successCode:number) {
   let response: Response;
 
   try {
@@ -24,46 +37,41 @@ async function postAuth(endpoint: "login" | "register", data: LoginData | Regist
   } catch {
     throw new Error("A szerver nem válaszolt. Ellenőrizd, hogy fut-e a backend.");
   }
+  if(response.status != successCode){
+    const err = await response.json().catch(()=>null)
+    const errMessage = typeof err?.message === "string" ? err.message : "sikertelen kérés a szerverhez";
+    throw new Error(errMessage)
+  }
 
   return response;
 }
 
-async function readJson(response: Response): Promise<unknown> {
-  return response.json().catch(() => null);
-}
-
-function hasStringProperty<Key extends string>(
-  value: unknown,
-  key: Key,
-): value is Record<Key, string> {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    key in value &&
-    typeof (value as Record<Key, unknown>)[key] === "string"
-  );
-}
-
-export async function login(data: LoginData): Promise<string> {
-  const response = await postAuth("login", data);
-  const body = await readJson(response);
-
-  if (response.status === 200 && hasStringProperty(body, "token") && body.token) {
-    return body.token;
+export async function logIn(email:string, password:string):Promise<LoggedInProfile>{
+  const response = await postAuth("login", {email,password}, 200);
+  const data = await response.json().catch(()=>null)
+  if(typeof data?.token !== "string" || !data.token){
+    throw new Error("A szerver válaszából hiányzik a belépési token")
   }
-
-  throw new Error(
-    hasStringProperty(body, "message") ? body.message : "Sikertelen bejelentkezés.",
-  );
+  let profile : TokenData;
+  try{
+    profile = jwtDecode<TokenData>(data.token)
+  }catch{
+    throw new Error("A szervertől kapott token nem olvasható")
+  }
+  if (!Number.isInteger(profile?.felhasznaloId) || typeof profile.szerepkor !== "string" || !Number.isFinite(profile.exp)) { 
+    throw new Error("Hiányos fiókadatok érkeztek a szervertől."); 
+  } 
+  if (profile.exp * 1000 <= Date.now()) { // A JWT masodpercben, a bongeszo oraja ezredmasodpercben szamol.
+    throw new Error("A bejelentkezés lejárt. Jelentkezz be újra."); 
+  }
+  return { ...profile, token: data.token }; 
 }
 
-export async function register(data: RegisterData): Promise<void> {
-  const response = await postAuth("register", data);
-
-  if (response.status === 201) return;
-
-  const body = await readJson(response);
-  throw new Error(
-    hasStringProperty(body, "message") ? body.message : "Sikertelen regisztráció.",
-  );
-}
+export async function register(adatok: RegisterData): Promise<RegisteredProfile> { 
+  const response = await postAuth("register", adatok, 201); 
+  const tag: RegisteredProfile | null = await response.json().catch(() => null); 
+  if (typeof tag?.email !== "string" || typeof tag.vezeteknev !== "string" || typeof tag.keresztnev !== "string") { 
+    throw new Error("A regisztrációs válaszból hiányzik a mentett név vagy e-mail-cím."); 
+  } 
+  return tag; 
+} 
