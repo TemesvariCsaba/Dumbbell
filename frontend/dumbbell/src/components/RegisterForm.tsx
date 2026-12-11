@@ -70,7 +70,7 @@ export function RegisterForm({ onRegistered }: RegisterFormProps) {
       </label>
       <label >
         Telefonszám (opcionáis)
-        <input name="telefonszám" type="tel" autoComplete="tel" maxLength={20} required />
+        <input name="telefonszám" type="tel" autoComplete="tel" maxLength={20} />
       </label>
       <AuthField name="jelszo" label="jelszo" newPassword/>
       <AuthField name="jelszoIsmet" label="jelszó ismét" newPassword/>
@@ -79,13 +79,11 @@ export function RegisterForm({ onRegistered }: RegisterFormProps) {
           <button className="primary" type="submit">
             {loading ? "Regisztráció folyamatban…" : "Fiók létrehozása"}
           </button>
-
-     
       <p className="switch">
         Van már fiókod?{" "}
         <button type="button" disabled={loading} onClick={() =>onRegistered()}>Jelentkezz be</button>
         </p>
-                </fieldset>
+        </fieldset>
        </form>
     </>
   );

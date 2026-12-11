@@ -20,12 +20,12 @@ export function LoginForm({newcomer, onLogin, onRegister }: LoginFormProps) {
 
     const fields = new FormData(event.currentTarget);
     const email = String(fields.get("email") ?? "").trim();
-    const password = String(fields.get("jelszo") ?? "")
+    const jelszo = String(fields.get("jelszo") ?? "")
     setError("");
     setLoading(true);
 
     try {
-      const profile = await logIn(email, password);
+      const profile = await logIn(email, jelszo);
       onLogin(profile);
     } catch (error) {
       setError(error instanceof Error ? error.message : "Sikertelen bejelentkezés.");

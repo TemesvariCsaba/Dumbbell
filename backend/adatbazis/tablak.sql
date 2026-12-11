@@ -1,4 +1,4 @@
--- Active: 1795098094483@@127.0.0.1@3306@db_dumbell
+-- Active: 1796992076535@@127.0.0.1@3306@db_dumbbell
 CREATE DATABASE IF NOT EXISTS db_dumbell CHARACTER SET utf8mb4;
 USE db_dumbell;
 SHOW TABLES;
