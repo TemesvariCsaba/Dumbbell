@@ -159,7 +159,7 @@ export class FelhasznaloManager{
             ]
         )
 
-        //Uj felhasznalo idje
+        // A CALL első eredményhalmazának első sora tartalmazza a létrehozott tag adatait
         const regisztraltSor = eredmeny[0][0]
         if (!regisztraltSor) {
             throw new Error("Sikertelen regisztráció!")
@@ -223,7 +223,7 @@ export class FelhasznaloManager{
         const helyesJelszo: boolean = await verifyPassword(jelszo, felhasznalo.jelszo_hash)
 
         if(!helyesJelszo){
-            throw new FelhasznaloHiba(401, "Hibás email vagy jelszó")
+            throw new FelhasznaloHiba(401, "Hibás email vagy jelszó!")
         }
 
         if(!felhasznalo.aktiv){
@@ -232,5 +232,42 @@ export class FelhasznaloManager{
 
         //JWT token generalas
         return generateToken(felhasznalo.felhasznalo_id, felhasznalo.szerepkor)
+    }
+
+    async sajatProfil(id: number): Promise<IFelhasznalo>{
+        const [sorok] = await conn.execute<RowDataPacket[]>(
+            `SELECT
+                felhasznalo_id,
+                vezeteknev,
+                keresztnev,
+                email,
+                telefonszam,
+                szerepkor,
+                aktiv,
+                letrehozva,
+                profilkep_url
+            FROM felhasznalo
+            WHERE felhasznalo_id = ? `,
+            [id]
+        )
+
+        const sor = sorok[0]
+        if(!sor){
+            throw new FelhasznaloHiba(404, "A felhasználó nem található")
+        }
+
+        const felhasznalo = new Felhasznalo({
+            felhasznaloId: sor.felhasznalo_id,
+            vezeteknev: sor.vezeteknev,
+            keresztnev: sor.keresztnev,
+            email: sor.email,
+            telefonszam: sor.telefonszam,
+            szerepkor: sor.szerepkor,
+            aktiv: Boolean(sor.aktiv),
+            letrehozva: sor.letrehozva,
+            profilkepUrl: sor.profilkep_url
+        })
+
+        return felhasznalo.toJSON()
     }
 }
