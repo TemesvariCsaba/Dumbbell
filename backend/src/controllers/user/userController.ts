@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import { FelhasznaloManager, FelhasznaloHiba } from "./userManager.ts";
+import type { JwtPayload } from "jsonwebtoken";
 
 const felhasznaloManager = new FelhasznaloManager()
 
@@ -62,4 +63,22 @@ export const login = async(request: Request, response: Response): Promise<Respon
     } catch (error: unknown){
         return hibavalasz(response, error)
     }
+}
+
+//TAG, RECEPCIOS, ADMIN
+export const sajatProfil  = async(request: Request, response: Response): Promise<Response> =>{
+    const auth: JwtPayload | undefined = response.locals.auth
+
+    if(!auth){
+        return response.status(401).json({message: "Nincsen bejelentkezve!"})
+    }
+
+    try{
+        const felhasznalo  = await felhasznaloManager.sajatProfil(auth.felhasznaloId)
+        return response.status(200).json(felhasznalo)
+
+    } catch(error: unknown){
+        return hibavalasz(response, error)
+    }
+
 }
